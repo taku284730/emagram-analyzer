@@ -31,11 +31,13 @@ mode = st.radio(
 
 if st.button("描画"):
 
-    with st.spinner("気象庁の高層観測データを取得しています..."):
+    with st.spinner(
+        "気象庁の高層観測データを取得しています..."
+    ):
 
         if mode == "SSI解析":
 
-            fig = draw_emagram_ssi(
+            fig, results = draw_emagram_ssi(
                 station,
                 date,
                 hour
@@ -43,12 +45,93 @@ if st.button("描画"):
 
         elif mode == "対流解析":
 
-            fig = draw_emagram_convective(
+            fig, results = draw_emagram_convective(
                 station,
                 date,
                 hour
             )
 
+    graph_col, result_col = st.columns(
+        [3, 1]
+    )
+
+    with graph_col:
         st.pyplot(fig)
 
-        plt.close(fig)
+    with result_col:
+
+        st.subheader("解析結果")
+
+        if mode == "SSI解析":
+
+            st.metric(
+                "SSI",
+                f"{results['SSI']:.2f}"
+            )
+
+            st.metric(
+                "850 hPa 気温",
+                f"{results['T850']:.1f} ℃"
+            )
+
+            st.metric(
+                "850 hPa 露点",
+                f"{results['Td850']:.1f} ℃"
+            )
+
+            st.metric(
+                "LCL",
+                f"{results['LCL']:.0f} hPa"
+            )
+
+            st.metric(
+                "500 hPa 実気温",
+                f"{results['T500']:.1f} ℃"
+            )
+
+            st.metric(
+                "500 hPa 空気塊",
+                f"{results['Parcel500']:.1f} ℃"
+            )
+
+        elif mode == "対流解析":
+
+            st.metric(
+                "SSI",
+                f"{results['SSI']:.2f}"
+            )
+
+            st.metric(
+                "SBCAPE",
+                f"{results['SBCAPE']:.0f} J/kg"
+            )
+
+            st.metric(
+                "SBCIN",
+                f"{results['SBCIN']:.0f} J/kg"
+            )
+
+            st.metric(
+                "LCL",
+                f"{results['LCL']:.0f} hPa"
+            )
+
+            st.metric(
+                "LFC",
+                (
+                    f"{results['LFC']:.0f} hPa"
+                    if results["LFC"] is not None
+                    else "なし"
+                )
+            )
+
+            st.metric(
+                "EL",
+                (
+                    f"{results['EL']:.0f} hPa"
+                    if results["EL"] is not None
+                    else "なし"
+                )
+            )
+
+    plt.close(fig)

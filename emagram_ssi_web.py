@@ -646,4 +646,13 @@ def draw_emagram_ssi(station, date, hour):
     # Web側へ返す
     # ========================================================
 
-    return fig
+    results = {
+        "SSI": ssi.magnitude,
+        "T850": T850.magnitude,
+        "Td850": Td850.magnitude,
+        "LCL": p_lcl.magnitude,
+        "T500": T500.magnitude,
+        "Parcel500": Tparcel500.magnitude,
+    }
+
+    return fig, results

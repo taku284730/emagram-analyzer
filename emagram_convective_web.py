@@ -676,9 +676,25 @@ def draw_emagram_convective(station, date, hour):
         loc="lower left"
     )
 
-
     # ========================================================
     # Webへ返す
     # ========================================================
 
-    return fig
+    results = {
+        "SSI": ssi.magnitude,
+        "SBCAPE": sbcape.magnitude,
+        "SBCIN": sbcin.magnitude,
+        "LCL": p_lcl.magnitude,
+        "LFC": (
+            None
+            if np.isnan(p_lfc.magnitude)
+            else p_lfc.magnitude
+        ),
+        "EL": (
+            None
+            if np.isnan(p_el.magnitude)
+            else p_el.magnitude
+        ),
+    }
+
+    return fig, results
