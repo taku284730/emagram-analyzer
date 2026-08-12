@@ -4,32 +4,87 @@ import matplotlib.pyplot as plt
 from emagram_ssi_web import draw_emagram_ssi
 from emagram_convective_web import draw_emagram_convective
 
+
+# ============================================================
+# ページ設定
+# ============================================================
+
+st.set_page_config(
+    page_title="エマグラム解析ツール",
+    layout="wide"
+)
+
 st.title("エマグラム解析ツール")
 
+
+# ============================================================
 # 地点
-station = st.selectbox(
-    "地点",
-    ["輪島", "館野", "札幌", "福岡"]
-)
+# ============================================================
 
-# 日付
-date = st.date_input("観測日")
+stations = {
+    "稚内": 47401,
+    "札幌": 47412,
+    "釧路": 47418,
+    "秋田": 47582,
+    "輪島": 47600,
+    "館野": 47646,
+    "八丈島": 47678,
+    "松江": 47741,
+    "潮岬": 47778,
+    "福岡": 47807,
+    "鹿児島": 47827,
+    "名瀬": 47909,
+    "石垣島": 47918,
+    "南大東島": 47945,
+    "父島": 47971,
+    "南鳥島": 47991,
+}
 
-# 観測時刻
-hour = st.radio(
-    "観測時刻",
-    [9, 21],
-    horizontal=True
-)
 
-# 解析モード
-mode = st.radio(
-    "解析モード",
-    ["SSI解析", "対流解析"],
-    horizontal=True
-)
+# ============================================================
+# サイドバー
+# ============================================================
 
-if st.button("描画"):
+with st.sidebar:
+
+    st.header("解析条件")
+
+    station = st.selectbox(
+        "地点",
+        list(stations.keys())
+    )
+
+    date = st.date_input(
+        "観測日"
+    )
+
+    hour = st.radio(
+        "観測時刻",
+        [9, 21],
+        format_func=lambda x: f"{x} JST",
+        horizontal=True
+    )
+
+    mode = st.radio(
+        "解析モード",
+        ["SSI解析", "対流解析"]
+    )
+
+    draw_button = st.button(
+        "描画",
+        type="primary",
+        use_container_width=True
+    )
+    st.divider()
+    st.caption("Emagram Analyzer")
+    st.caption("Version 1.0 Beta")
+    st.caption("© Takuro Odagawa")
+
+# ============================================================
+# 描画
+# ============================================================
+
+if draw_button:
 
     with st.spinner(
         "気象庁の高層観測データを取得しています..."
@@ -51,16 +106,31 @@ if st.button("描画"):
                 hour
             )
 
+
+    # ========================================================
+    # エマグラム + 解析結果
+    # ========================================================
+
     graph_col, result_col = st.columns(
         [3, 1]
     )
 
     with graph_col:
-        st.pyplot(fig)
+
+        st.pyplot(
+            fig,
+            use_container_width=True
+        )
+
 
     with result_col:
 
         st.subheader("解析結果")
+
+
+        # ----------------------------------------------------
+        # SSI解析
+        # ----------------------------------------------------
 
         if mode == "SSI解析":
 
@@ -93,6 +163,11 @@ if st.button("描画"):
                 "500 hPa 空気塊",
                 f"{results['Parcel500']:.1f} ℃"
             )
+
+
+        # ----------------------------------------------------
+        # 対流解析
+        # ----------------------------------------------------
 
         elif mode == "対流解析":
 
@@ -133,5 +208,6 @@ if st.button("描画"):
                     else "なし"
                 )
             )
+
 
     plt.close(fig)
