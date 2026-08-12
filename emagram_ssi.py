@@ -224,6 +224,31 @@ p_lcl, t_lcl = mpcalc.lcl(
     Td850
 )
 
+# ============================================================
+# LCL導出用（850 hPa露点 → 等飽和混合比線）
+# ============================================================
+
+# 850 hPaでの混合比
+mixing_ratio = mpcalc.saturation_mixing_ratio(
+    850 * units.hPa,
+    Td850
+)
+
+# LCLまでの圧力
+p_mix = np.linspace(
+    850,
+    p_lcl.magnitude,
+    100
+) * units.hPa
+
+# 各圧力での露点（混合比一定）
+td_mix = mpcalc.dewpoint(
+    mpcalc.vapor_pressure(
+        p_mix,
+        mixing_ratio
+    )
+)
+
 
 # ============================================================
 # 850 hPa気塊を500 hPaまで持ち上げる
@@ -531,6 +556,36 @@ for mr in mixing_ratio.flatten():
             color="blue"
         )
 
+# ============================================================
+# 850 hPa 露点（LCL導出用）
+# ============================================================
+
+skew.ax.plot(
+    Td850.magnitude,
+    850,
+    marker="o",
+    color="gray",
+    markersize=6,
+    zorder=10
+)
+
+skew.ax.annotate(
+    "850 hPa\nDew Point",
+    xy=(
+        Td850.magnitude,
+        850
+    ),
+    xytext=(
+        Td850.magnitude - 18,
+        905
+    ),
+    fontsize=8,
+    color="gray",
+    arrowprops=dict(
+        arrowstyle="->",
+        color="gray"
+    )
+)
 
 # ============================================================
 # LCL表示
@@ -539,8 +594,9 @@ for mr in mixing_ratio.flatten():
 skew.ax.plot(
     t_lcl.to("degC").magnitude,
     p_lcl.magnitude,
-    "ko",
-    markersize=7,
+    marker="o",
+    color="green",
+    markersize=8,
     zorder=10
 )
 
@@ -555,16 +611,16 @@ skew.ax.annotate(
         p_lcl.magnitude + 55
     ),
     arrowprops=dict(
-        arrowstyle="->",
-        color="black"
+    arrowstyle="->",
+    color="green"
+    ),
+    bbox=dict(
+    boxstyle="round",
+    facecolor="white",
+    edgecolor="green",
+    alpha=0.85
     ),
     fontsize=9,
-    bbox=dict(
-        boxstyle="round",
-        facecolor="white",
-        edgecolor="black",
-        alpha=0.85
-    )
 )
 
 
@@ -645,6 +701,18 @@ skew.ax.annotate(
     )
 )
 
+# ============================================================
+# 等飽和混合比線（LCL導出用）
+# ============================================================
+
+skew.plot(
+    p_mix,
+    td_mix,
+    color="gray",
+    linestyle="--",
+    linewidth=1.5,
+    label="Mixing Ratio Path"
+)
 
 # ============================================================
 # SSIを図示
